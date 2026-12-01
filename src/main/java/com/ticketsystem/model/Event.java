@@ -45,7 +45,7 @@ public class Event {
         categories.add(category);
     }
 
-    public boolean removeTicketCategory(String categoryId) {
+    public boolean removeTicketCategory(UUID categoryId) {
         return categories.removeIf(category -> category.getCategoryId().equals(categoryId));
     }
 
