@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<module name="Checker">
+    <property name="severity" value="warning"/>
+
+    <module name="RegexpSingleline">
+        <property name="format" value="System\.(out|err)\.print"/>
+        <property name="message" value="Vietato usare System.out/err"/>
+    </module>
+    <module name="NewlineAtEndOfFile"/>
+
+    <module name="TreeWalker">
+        <!-- Naming -->
+        <module name="TypeName"/>
+        <module name="MethodName"/>
+        <module name="ConstantName"/>
+        <module name="MemberName"/>
+        <module name="ParameterName"/>
+        <module name="LocalVariableName"/>
+        <module name="PackageName"/>
+
+        <!-- Incapsulamento -->
+        <module name="VisibilityModifier"/>
+        <module name="FinalClass"/>
+        <module name="HideUtilityClassConstructor"/>
+
+        <!-- Complessità -->
+        <module name="CyclomaticComplexity">
+            <property name="max" value="8"/>
+        </module>
+        <module name="MethodLength"><property name="max" value="40"/></module>
+        <module name="ParameterNumber"><property name="max" value="5"/></module>
+
+        <!-- Salute del codice -->
+        <module name="EmptyCatchBlock"/>
+        <module name="EmptyBlock"/>
+        <module name="MagicNumber"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="EqualsHashCode"/>
+        <module name="UnusedImports"/>
+        <module name="AvoidStarImport"/>
+        <module name="NeedBraces"/>
+
+        <!-- Documentazione -->
+        <module name="MissingJavadocMethod">
+            <property name="scope" value="public"/>
+        </module>
+        <module name="MissingJavadocType"/>
+    </module>
+</module>
