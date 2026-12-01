@@ -20,6 +20,8 @@ import net.jqwik.api.Property;
 import net.jqwik.api.constraints.IntRange;
 
 class TicketCategoryTest {
+    /// Probas unitarias: dinámicas funcionais de caixa negra (JUnit/jqwik):
+    /// todas as probas de validación, reserva e dispoñibilidade desta clase.
     @Property(tries = 250)
     void constructorRejectsNegativePrices(@ForAll @IntRange(min = 1, max = 100000) int negativePriceCents) {
         double price = -negativePriceCents / 100.0;

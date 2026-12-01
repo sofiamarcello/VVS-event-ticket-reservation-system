@@ -22,6 +22,8 @@ import net.jqwik.api.Property;
 import net.jqwik.api.constraints.IntRange;
 
 class ReservationServiceTest {
+    /// Probas de integración: dinámicas funcionais de caixa negra
+    /// (servizo + modelo; repositorios simulados), para os tres casos de reserva/cancelación.
     @Property(tries = 250)
     void createReservationReducesAvailability(
             @ForAll @IntRange(min = 1, max = 1000) int available,

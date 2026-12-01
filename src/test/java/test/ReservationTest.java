@@ -18,6 +18,8 @@ import net.jqwik.api.Property;
 import net.jqwik.api.constraints.IntRange;
 
 class ReservationTest {
+    /// Probas unitarias: dinámicas funcionais de caixa negra (jqwik):
+    /// todas as propiedades de cancelación e cálculo de prezo desta clase.
     @Property(tries = 250)
     void cancellationRestoresReservedTickets(
             @ForAll @IntRange(min = 1, max = 1000) int available,

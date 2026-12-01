@@ -113,6 +113,14 @@ classDiagram
   - `util/` - Utility classes
   - `exception/` - Custom exceptions
 
+## Performance Tests
+The unit test for `Event` and the service integration test for `EventService` use JETM to
+measure available-ticket lookup with 10,000 ticket categories. The system workflow tests
+measure 1,000 reservation creations and 1,000 reservation/cancellation cycles. Each operation
+must complete in under one second; test data setup is excluded from the measurement. The
+system workflow tests use in-memory repositories, so they do not measure PostgreSQL or the
+console interface.
+
 ## Getting Started
 1. Clone the repository
 2. Open the project in Eclipse
