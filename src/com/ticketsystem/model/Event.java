@@ -18,6 +18,9 @@ public class Event {
     private List<TicketCategory> categories;
 
     public Event(String name, LocalDateTime date, String location, EventType type, User organizer) {
+        if (date.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Event date cannot be in the past");
+        }
         this.eventId = UUID.randomUUID();
         this.name = name;
         this.date = date;

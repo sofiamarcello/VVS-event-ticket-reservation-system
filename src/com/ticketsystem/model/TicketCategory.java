@@ -13,6 +13,8 @@ public class TicketCategory {
     private int availableTickets;
 
     public TicketCategory(String name, Event event, double price, int availableTickets) {
+        validatePrice(price);
+        validateAvailability(availableTickets);
         this.categoryId = UUID.randomUUID();
         this.event = event;
         this.name = name;
@@ -21,12 +23,12 @@ public class TicketCategory {
     }
 
     public TicketCategory(UUID categoryId, String name, double price) {
-        this.categoryId = categoryId;
-        this.name = name;
-        this.price = price;
+        this(categoryId, name, price, 0);
     }
 
     public TicketCategory(UUID categoryId, String name, double price, int availableTickets) {
+        validatePrice(price);
+        validateAvailability(availableTickets);
         this.categoryId = categoryId;
         this.name = name;
         this.price = price;
@@ -34,17 +36,25 @@ public class TicketCategory {
     }
 
     public void updatePrice(double newPrice) {
-        if (newPrice < 0) {
-            throw new IllegalArgumentException("Price cannot be negative");
-        }
+        validatePrice(newPrice);
         this.price = newPrice;
     }
 
     public void updateAvailability(int tickets) {
+        validateAvailability(tickets);
+        this.availableTickets = tickets;
+    }
+
+    private static void validatePrice(double price) {
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
+    }
+
+    private static void validateAvailability(int tickets) {
         if (tickets < 0) {
             throw new IllegalArgumentException("Available tickets cannot be negative");
         }
-        this.availableTickets = tickets;
     }
 
     public boolean reserveTickets(int quantity) {
