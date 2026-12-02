@@ -79,7 +79,7 @@ public class EventRepository implements IEventRepository<Event, UUID> {
                 UUID organizerId = rs.getObject("organizer_id", UUID.class);
                 Optional<User> organizerOpt = userRepository.findById(organizerId);
                 if (organizerOpt.isEmpty()) {
-
+                    continue;
                 }
                 Event event = new Event(
                         rs.getObject("event_id", UUID.class),
@@ -145,7 +145,7 @@ public class EventRepository implements IEventRepository<Event, UUID> {
                 UUID organizerId = rs.getObject("organizer_id", UUID.class);
                 Optional<User> organizerOpt = userRepository.findById(organizerId);
                 if (organizerOpt.isEmpty()) {
-
+                    continue;
                 }
                 Event event = new Event(
                         rs.getObject("event_id", UUID.class),

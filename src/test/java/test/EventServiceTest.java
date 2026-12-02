@@ -1,9 +1,12 @@
 package test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,7 +24,31 @@ import etm.core.monitor.EtmPoint;
 import etm.core.monitor.FlatMonitor;
 
 class EventServiceTest {
-    /// Probas de integración: dinámicas non funcionais de caixa branca
+    /// Probas de integración: dinámicas funcionais de caixa negra (servizo + repositorio en memoria).
+    @Test
+    void delegatesEventOperationsToRepository() {
+        User organizer = new User("organizer", "password", "FIRM");
+        LocalDateTime eventDate = LocalDateTime.now().plusDays(1);
+        Event first = new Event("First Event", eventDate, "Coruña", EventType.CONCERT, organizer);
+        Event second = new Event("Second Event", eventDate.plusDays(2), "Lisbon",
+                EventType.THEATRE, organizer);
+        InMemoryEventRepository repository = new InMemoryEventRepository(first);
+        EventService service = new EventService(repository);
+
+        service.addEvent(second);
+        assertEquals(2, service.getAllEvents().size());
+        assertEquals(first, service.getEventById(first.getEventId()));
+        assertNull(service.getEventById(UUID.randomUUID()));
+        assertEquals(2, service.searchEventsByTimeInterval(eventDate, eventDate.plusDays(3)).size());
+        assertEquals(2, service.getEventsByOrganizer(organizer.getUserId()).size());
+        assertTrue(service.getEventsByOrganizer(UUID.randomUUID()).isEmpty());
+        assertTrue(service.getAvailableTicketsForEvent(UUID.randomUUID()).isEmpty());
+
+        service.removeEvent(first.getEventId());
+        assertEquals(List.of(second), service.getAllEvents());
+    }
+
+    /// Probas de integración: dinámicas non funcionais de caixa branca (JETM).
     @Test
     void retrievesAvailableTicketsForTenThousandCategoriesWithinOneSecond() {
         int categoryCount = 10_000;
@@ -57,16 +84,47 @@ class EventServiceTest {
     }
 
     private static class InMemoryEventRepository extends EventRepository {
-        private final Event event;
+        private final List<Event> events = new ArrayList<>();
 
         private InMemoryEventRepository(Event event) {
             super(null, null);
-            this.event = event;
+            events.add(event);
+        }
+
+        @Override
+        public void save(Event event) {
+            events.add(event);
         }
 
         @Override
         public Optional<Event> findById(UUID eventId) {
-            return event.getEventId().equals(eventId) ? Optional.of(event) : Optional.empty();
+            return events.stream()
+                    .filter(event -> event.getEventId().equals(eventId))
+                    .findFirst();
+        }
+
+        @Override
+        public List<Event> findAll() {
+            return new ArrayList<>(events);
+        }
+
+        @Override
+        public void deleteById(UUID eventId) {
+            events.removeIf(event -> event.getEventId().equals(eventId));
+        }
+
+        @Override
+        public List<Event> findEventsByTimeInterval(LocalDateTime start, LocalDateTime end) {
+            return events.stream()
+                    .filter(event -> !event.getDate().isBefore(start) && !event.getDate().isAfter(end))
+                    .toList();
+        }
+
+        @Override
+        public List<Event> findEventsByOrganizer(UUID organizerId) {
+            return events.stream()
+                    .filter(event -> event.getOrganizer().getUserId().equals(organizerId))
+                    .toList();
         }
     }
 }

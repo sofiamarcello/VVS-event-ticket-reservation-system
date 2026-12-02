@@ -37,6 +37,7 @@ public class Event {
         this.location = location;
         this.type = type;
         this.organizer = organizer;
+        this.categories = new ArrayList<>();
     }
 
 

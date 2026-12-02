@@ -5,12 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import com.ticketsystem.model.Event;
+import com.ticketsystem.model.EventType;
 import com.ticketsystem.model.TicketCategory;
+import com.ticketsystem.model.User;
 
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
@@ -107,5 +111,21 @@ class TicketCategoryTest {
         category.reserveTickets(quantity);
 
         assertEquals(available - quantity, category.getAvailableTickets());
+    }
+
+    @Test
+    void settersAndUpdatesExposeCurrentCategoryValues() {
+        Event event = new Event("Sample Event", LocalDateTime.now().plusDays(1), "Coruña",
+                EventType.CONCERT, new User("organizer", "password", "organizer"));
+        TicketCategory category = new TicketCategory(UUID.randomUUID(), "Standard", 20.0);
+        category.setEvent(event);
+        category.setName("VIP");
+        category.updatePrice(50.0);
+        category.updateAvailability(12);
+
+        assertEquals(event, category.getEvent());
+        assertEquals("VIP", category.getName());
+        assertEquals(50.0, category.getPrice());
+        assertEquals(12, category.getAvailableTickets());
     }
 }

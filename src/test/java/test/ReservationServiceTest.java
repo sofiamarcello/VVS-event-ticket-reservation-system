@@ -2,10 +2,18 @@ package test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
 
 import com.ticketsystem.model.Event;
 import com.ticketsystem.model.EventType;
@@ -60,6 +68,26 @@ class ReservationServiceTest {
         assertEquals(available, fixture.category.getAvailableTickets());
     }
 
+    @Test
+    void serviceHandlesMissingEntitiesAndExposesRepositoryQueries() {
+        Fixture fixture = fixture(3);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> fixture.service.createReservation(UUID.randomUUID(),
+                        fixture.category.getCategoryId(), 1, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> fixture.service.createReservation(fixture.event.getEventId(),
+                        UUID.randomUUID(), 1, null));
+        assertNull(fixture.service.getReservationById(UUID.randomUUID()));
+        fixture.service.cancelReservation(UUID.randomUUID());
+
+        Reservation reservation = fixture.service.createReservation(fixture.event.getEventId(),
+                fixture.category.getCategoryId(), 1, null);
+        assertEquals(reservation, fixture.service.getReservationById(reservation.getReservationId()));
+        assertEquals(List.of(reservation), fixture.service.getReservationsByUserId(null));
+        assertEquals(List.of(reservation), fixture.service.getAllReservations());
+    }
+
     private Fixture fixture(int available) {
         Event event = new Event("Sample Event", LocalDateTime.now().plusDays(1), "Coruña",
                 EventType.CONCERT, new User("organizer", "password", "organizer"));
@@ -84,12 +112,12 @@ class ReservationServiceTest {
 
         @Override
         public Event getEventById(UUID eventId) {
-            return event.getEventId().equals(eventId) ? event : null;
+            return event != null && event.getEventId().equals(eventId) ? event : null;
         }
     }
 
     private static class StubReservationRepository extends ReservationRepository {
-        private Reservation reservation;
+        private final Map<UUID, Reservation> reservations = new HashMap<>();
 
         private StubReservationRepository() {
             super(null, null);
@@ -97,20 +125,29 @@ class ReservationServiceTest {
 
         @Override
         public void save(Reservation reservation) {
-            this.reservation = reservation;
+            reservations.put(reservation.getReservationId(), reservation);
         }
 
         @Override
         public Optional<Reservation> findById(UUID reservationId) {
-            if (reservation != null && reservation.getReservationId().equals(reservationId)) {
-                return Optional.of(reservation);
-            }
-            return Optional.empty();
+            return Optional.ofNullable(reservations.get(reservationId));
         }
 
         @Override
         public void update(UUID reservationId, Reservation reservation) {
-            this.reservation = reservation;
+            reservations.put(reservationId, reservation);
+        }
+
+        @Override
+        public List<Reservation> findAll() {
+            return new ArrayList<>(reservations.values());
+        }
+
+        @Override
+        public List<Reservation> findAllByUser(UUID userId) {
+            return reservations.values().stream()
+                    .filter(reservation -> Objects.equals(reservation.getUserId(), userId))
+                    .toList();
         }
     }
 

@@ -44,7 +44,7 @@ public class ReservationRepository implements IReservationRepository<Reservation
         String sql = """
         SELECT r.reservation_id, r.quantity, r.reservation_date, r.status, r.user_id,
                e.event_id, e.name AS event_name, e.event_date AS event_date, e.location, e.event_type, e.organizer_id,
-               tc.category_id, tc.name AS category_name, tc.price
+               tc.category_id, tc.name AS category_name, tc.price, tc.available_tickets
         FROM reservations r
         JOIN events e ON r.event_id = e.event_id
         JOIN ticket_categories tc ON r.category_id = tc.category_id

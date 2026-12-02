@@ -121,6 +121,10 @@ must complete in under one second; test data setup is excluded from the measurem
 system workflow tests use in-memory repositories, so they do not measure PostgreSQL or the
 console interface.
 
+## Coverage Analysis
+Run `mvn clean verify` to execute the tests and generate the JaCoCo report. The HTML report
+is written to `target/site/jacoco/index.html`, and the XML report to `target/site/jacoco/jacoco.xml`.
+
 ## Getting Started
 1. Clone the repository
 2. Open the project in Eclipse

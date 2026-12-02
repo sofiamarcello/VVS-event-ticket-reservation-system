@@ -28,7 +28,7 @@ public class TicketReservationAPI {
 
     private User currentUser = null;
 
-    Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
     public TicketReservationAPI() {
         try {
@@ -44,6 +44,20 @@ public class TicketReservationAPI {
         this.userService = new UserService(userRepository);
         this.eventService = new EventService(eventRepository);
         this.reservationService = new ReservationService(eventService, reservationRepository, ticketCategoryRepository);
+        this.scanner = new Scanner(System.in);
+    }
+
+    public TicketReservationAPI(UserRepository userRepository, EventRepository eventRepository,
+            TicketCategoryRepository ticketCategoryRepository, ReservationRepository reservationRepository,
+            Scanner scanner) {
+        this.userRepository = userRepository;
+        this.eventRepository = eventRepository;
+        this.ticketCategoryRepository = ticketCategoryRepository;
+        this.reservationRepository = reservationRepository;
+        this.userService = new UserService(userRepository);
+        this.eventService = new EventService(eventRepository);
+        this.reservationService = new ReservationService(eventService, reservationRepository, ticketCategoryRepository);
+        this.scanner = scanner;
     }
 
     private void printMainMenu() {

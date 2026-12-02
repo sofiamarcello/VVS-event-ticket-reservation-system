@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.junit.jupiter.api.Test;
+
 import com.ticketsystem.model.Event;
 import com.ticketsystem.model.EventType;
 import com.ticketsystem.model.Reservation;
@@ -72,6 +74,28 @@ class ReservationTest {
         reservation.cancelReservation();
 
         assertFalse(reservation.cancelReservation());
+    }
+
+    @Test
+    void persistedReservationExposesItsValuesAndFormattedNumber() {
+        UUID reservationId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        Event event = new Event(UUID.randomUUID(), "Sample Event", LocalDateTime.now().plusDays(1),
+                "Coruña", EventType.CONCERT, new User("organizer", "password", "organizer"));
+        TicketCategory category = new TicketCategory(UUID.randomUUID(), "Standard", 20.0, 5);
+        LocalDateTime reservationDate = LocalDateTime.now().minusMinutes(1);
+        Reservation reservation = new Reservation(reservationId, event, category, 2,
+                reservationDate, "CONFIRMED", userId);
+
+        assertEquals(reservationId, reservation.getReservationId());
+        assertEquals(event, reservation.getEvent());
+        assertEquals(category, reservation.getCategory());
+        assertEquals(2, reservation.getQuantity());
+        assertEquals(reservationDate, reservation.getReservationDate());
+        assertEquals("CONFIRMED", reservation.getStatus());
+        assertEquals(userId, reservation.getUserId());
+        assertEquals(reservationId.toString().substring(0, 8).toUpperCase(),
+                reservation.generateReservationNumber());
     }
 
     private Reservation reservation(TicketCategory category, int quantity) {
