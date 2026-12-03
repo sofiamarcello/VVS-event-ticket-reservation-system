@@ -2,7 +2,6 @@
 
 **Técnica:** pruebas de unidad, estáticas, no funcionales, de caja blanca.
 **Herramienta:** [Checkstyle](https://checkstyle.sourceforge.io/) 9.3 con Maven (`maven-checkstyle-plugin` 3.3.1).
-**Fecha de ejecución:** 29 de noviembre de 2026.
 
 ## 1. Objetivo
 
