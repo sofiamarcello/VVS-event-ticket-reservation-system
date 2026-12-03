@@ -75,7 +75,7 @@ La regla de salida estándar excluye el paquete `api`, que es la interfaz de con
 | Servicios que usan implementaciones concretas | 27 | #13 |
 | API que accede a repositorios | 11 | #14 |
 
-Cada issue cita el commit en el que se incorporó la prueba que detecta la discrepancia: `[HASH]`.
+Cada issue cita el commit en el que se incorporó la prueba que detecta la discrepancia.
 
 ## 6. Análisis de los resultados
 
