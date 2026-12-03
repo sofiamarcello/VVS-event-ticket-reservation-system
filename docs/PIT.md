@@ -51,8 +51,6 @@ La primera medición mostró que los métodos `update`, `deleteById` y `findAll`
 
 Todos los métodos de prueba tienen un único `assert`. Con ellas, la batería de integración queda en **109 casos**, de los cuales 16 fallan a propósito por errores conocidos (los 15 anteriores más el nuevo, ver sección 5).
 
-**Autocrítica.** Cinco mutantes sobrevivían por un defecto de una prueba anterior mía: `eventoGuardadoSePuedeRecuperarPorId` comparaba `saved.getName()` con `loaded.getName()`. Si PIT hacía que `getName()` devolviera `""`, lo devolvía por ambos lados y la prueba pasaba igualmente. Las pruebas nuevas comparan con valores literales (por ejemplo `"Concierto"`). Del mismo modo, los 3 mutantes que eliminaban el `commit()` sobrevivían porque leer desde la misma conexión ve también los cambios sin confirmar; por eso las pruebas nuevas leen desde una segunda conexión. Tras estos cambios, los 8 mutantes han muerto.
-
 ## 4. Clasificación de los 16 supervivientes
 
 ### 4.1 Equivalentes (7): no se pueden matar
