@@ -89,12 +89,6 @@ No todos los avisos tienen el mismo valor. Se separaron los defectos reales de l
   - *Números mágicos (#5):* 27 de los 31 son índices posicionales de parámetros JDBC (por ejemplo `setString(3, ...)`), que no tienen significado propio. Solo los de `TicketReservationAPI` (opciones de menú) y `Reservation` (línea 40) justifican una constante con nombre.
 - **Defectos de convención:** el resto (Javadoc, imports, salto de línea, constructores de utilidades) no afecta al comportamiento, pero afecta a la mantenibilidad. El Javadoc ausente también dificulta diseñar pruebas de caja negra, porque no queda escrito el contrato de cada método.
 
-## 7. Correcciones aplicadas
-
-Ninguna. El código no se ha modificado: el objetivo de esta fase es analizar y documentar, y las correcciones podrían interferir con las pruebas que desarrollan otros miembros del equipo. Las issues quedan abiertas para decidir en equipo cuáles se corrigen.
-
-*(Si se corrige alguna issue, anotar aquí el commit y el número, por ejemplo: "Issue #8 corregida en el commit abc1234".)*
-
-## 8. Conclusiones
+## 7. Conclusiones
 
 La ejecución de Checkstyle ha puesto de manifiesto 257 avisos concentrados en 12 reglas, que se agrupan en 10 issues. El problema de fondo más importante es la complejidad de `TicketReservationAPI`, que concentra el 41 % de los avisos y es difícil de probar. Los bloques vacíos de `EventRepository` son el hallazgo con mayor riesgo funcional.
