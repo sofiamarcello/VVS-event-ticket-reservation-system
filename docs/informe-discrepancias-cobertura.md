@@ -1,17 +1,4 @@
 # Issues: borradores para GitHub y análisis de cobertura
-
-## Antes de publicar
-
-Los textos de abajo están separados por issue y contienen un título, las clases o métodos afectados, la tecnología de detección, el tipo de prueba y una descripción que se puede copiar en GitHub.
-
-**Importante:** en la consulta del **2 de diciembre de 2026**, las 21 issues descritas ya estaban abiertas en el repositorio. Estos textos sirven para mejorar o completar las issues existentes; no hay que volver a crearlas como duplicados. En la copia fusionada, la prueba del issue #16 sigue fallando; las pruebas de #15 y #17–#21 pasan. También fallan tres pruebas nuevas sobre actualización de rol y contraseña. Antes de publicar, comprobar que cada hallazgo sigue presente en la rama destino y actualizar las issues existentes en lugar de abrir duplicados.
-
-En las issues originales de ArchUnit e integración aparece `[HASH]` como marcador. Los textos propuestos identifican la regla o la prueba concreta como evidencia reproducible, alternativa que permite localizar la discrepancia sin inventar un hash.
-
-Los comandos de detección de cada borrador se ejecutan desde `src/`, donde está el descriptor Maven. Desde la raíz del repositorio, usar `mvn -f src/pom.xml` seguido del mismo perfil, objetivo y opciones.
-
-## Issues de Checkstyle
-
 ### Issue 1
 
 **Título para GitHub:** `[Checkstyle] Bloques vacíos en EventRepository que pueden ocultar errores`  
