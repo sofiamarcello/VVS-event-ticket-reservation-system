@@ -99,9 +99,7 @@ Los 5 supervivientes de la sección 4.2 se vinculan a las issues ya existentes; 
 
 ## 7. Limitaciones
 
-- Esta medición se hizo antes de incorporar las pruebas unitarias del resto del equipo. Por eso 25 mutantes sin cobertura y los 4 supervivientes de `model` siguen abiertos; con ellas, el porcentaje debería subir de forma notable.
 - Las pruebas con `known-bug` están excluidas de PIT, por lo que los mutantes que solo ellas detectarían figuran como supervivientes.
 - Los paquetes `api` y `util` no se mutan.
-- La ruta del proyecto original contiene espacios y paréntesis, lo que dio problemas con Maven y PIT. Para evitarlo se trabajó sobre una copia en `C:\vvs`.
 - Los mutantes equivalentes se han clasificado por análisis manual del código.
 - PIT cuenta los *timeouts* como mutantes muertos.
