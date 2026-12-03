@@ -68,10 +68,10 @@ Sobrevivirán hasta que se corrijan los errores; no requieren pruebas nuevas.
 
 | Mutante | Error que lo oculta |
 |---|---|
-| `ReservationRepository.findById` (2 mutantes, líneas 55 y 57) | Siempre devuelve vacío: issue [#COMPLETAR] |
-| `ReservationService.getReservationById` | Devuelve `null` por el mismo error: issue [#COMPLETAR] |
-| `UserService.updatePassword` (eliminar `setPassword`) | La contraseña nunca se guarda: issue [#COMPLETAR] |
-| `EventService.getAvailableTicketsForEvent` | La única prueba que la cubre lleva `known-bug` y PIT la excluye: issue [#COMPLETAR] |
+| `ReservationRepository.findById` (2 mutantes, líneas 55 y 57) | Siempre devuelve vacío |
+| `ReservationService.getReservationById` | Devuelve `null` por el mismo error |
+| `UserService.updatePassword` (eliminar `setPassword`) | La contraseña nunca se guardar|
+| `EventService.getAvailableTicketsForEvent` | La única prueba que la cubre lleva `known-bug` y PIT la excluye |
 
 ### 4.3 Reales, pendientes (4)
 
@@ -84,7 +84,7 @@ Todos están en `model` y corresponden a las pruebas unitarias:
 
 Se abre una issue nueva, detectada al revisar con PIT los métodos `update` que no tenían cobertura:
 
-- **`UserRepository.update` no actualiza el rol del usuario** (issue [#COMPLETAR]). La consulta `UPDATE` solo modifica `username` y `password`; el rol recibido se ignora sin error. La detecta la prueba `RepositoryRoundTripIntegrationTest.usuarioActualizadoCambiaSuRol` (esperado `ADMIN`, leído `USER`), etiquetada `known-bug`. Commit: [HASH].
+- **`UserRepository.update` no actualiza el rol del usuario**. La consulta `UPDATE` solo modifica `username` y `password`; el rol recibido se ignora sin error. La detecta la prueba `RepositoryRoundTripIntegrationTest.usuarioActualizadoCambiaSuRol` (esperado `ADMIN`, leído `USER`), etiquetada `known-bug`.
 
 Los 5 supervivientes de la sección 4.2 se vinculan a las issues ya existentes; no se han abierto issues duplicadas.
 
