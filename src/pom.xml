@@ -75,6 +75,46 @@
                     <excludes>**/module-info.java</excludes>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>1.16.1</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>1.2.1</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <!-- Se mutan modelo, repositorios y servicios. api y util quedan fuera:
+                         la consola y la conexion a PostgreSQL no se prueban en automatico -->
+                    <targetClasses>
+                        <param>com.ticketsystem.model.*</param>
+                        <param>com.ticketsystem.repository.*</param>
+                        <param>com.ticketsystem.service.*</param>
+                    </targetClasses>
+                    <targetTests>
+                        <param>com.ticketsystem.*</param>
+                    </targetTests>
+                    <!-- ArchUnit analiza bytecode, no ejecuta codigo: no aporta a la mutacion -->
+                    <excludedTestClasses>
+                        <param>com.ticketsystem.architecture.*</param>
+                    </excludedTestClasses>
+                    <!-- PIT exige que toda la suite pase sin mutar. Las pruebas que
+                         detectan defectos conocidos (@Tag("known-bug")) fallan a proposito,
+                         asi que se le indica que ignore las pruebas que fallan sin mutar -->
+                    <skipFailingTests>true</skipFailingTests>
+                    <!-- Registro detallado (quitar cuando todo funcione) -->
+                    <verbose>true</verbose>
+                    <outputFormats>
+                        <param>HTML</param>
+                        <param>XML</param>
+                    </outputFormats>
+                    <timestampedReports>false</timestampedReports>
+                    <threads>2</threads>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>
