@@ -74,7 +74,7 @@ Cada issue tiene un único objetivo, explica la discrepancia y cita la herramien
 | #4 | Constructores con más de 5 parámetros (`Event`: 6, `Reservation`: 7) | Media |
 | #5 | Números mágicos | Baja/media |
 | #6 | Falta de Javadoc en clases y métodos públicos | Baja |
-| #7 | Uso de `System.out/err` en `TicketReservationAPI` | Baja (falso positivo parcial) |
+| #7 | Uso de `System.out/err` en `TicketReservationAPI` | Baja |
 | #8 | 9 archivos sin salto de línea final | Baja |
 | #9 | 5 imports con `.*` | Baja |
 | #10 | Clases de utilidad con constructor público | Baja |
