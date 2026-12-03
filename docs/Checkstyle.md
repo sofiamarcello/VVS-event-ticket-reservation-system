@@ -1,4 +1,3 @@
-[CHECKSTYLE.md](https://github.com/user-attachments/files/35573817/CHECKSTYLE.md)
 # Análisis estático no funcional con Checkstyle
 
 **Técnica:** pruebas de unidad, estáticas, no funcionales, de caja blanca.
