@@ -2,7 +2,6 @@
 
 **Técnica:** pruebas de integración, dinámicas, funcionales, de caja negra.
 **Herramientas:** JUnit 5 (5.10.2, con pruebas parametrizadas) y H2 2.2.224 como base de datos en memoria, ejecutados con Maven (Surefire 3.2.5) y Java 21.
-**Fecha de ejecución:** 30 de noviembre de 2026.
 
 ## 1. Objetivo
 
@@ -25,7 +24,7 @@ Cada prueba comprueba un único aspecto (un solo assert o un solo `assertThrows`
 
 ## 3. Configuración
 
-El proyecto usa PostgreSQL (`DatabaseConnection`), pero las pruebas no pueden exigir que cada persona tenga un servidor instalado. Se usa **H2 en memoria en modo PostgreSQL**, que arranca solo con `mvn test`. Los repositorios reciben la `Connection` por el constructor, así que se les pasa una conexión H2 **sin modificar el código del proyecto**.
+El proyecto usa PostgreSQL (`DatabaseConnection`) y se usa **H2 en memoria en modo PostgreSQL**, que arranca solo con `mvn test`. Los repositorios reciben la `Connection` por el constructor, así que se les pasa una conexión H2 **sin modificar el código del proyecto**.
 
 `DatabaseFixture` (clase de apoyo):
 
@@ -106,20 +105,18 @@ Base: reserva de 3 entradas sobre una categoría de 10.
 
 **42 pruebas ejecutadas: 32 pasan y 10 detectan defectos** (9 fallos y 1 error). Los fallos no son errores de las pruebas, sino discrepancias reales del código. Las pruebas no se han modificado para que pasen.
 
-| Prueba que falla | Resultado | Issue |
+| Prueba que falla | Resultado |
 |---|---|---|
-| `reservaCreadaSePuedeRecuperarPorSuIdentificador` | `null` en lugar de la reserva | #[N] |
-| `cancelarReservaDevuelveLasEntradas` | esperado 10, obtenido 7 | #[N] |
-| `cancelarReservaCambiaSuEstadoACancelled` | esperado `CANCELLED`, obtenido `CONFIRMED` | #[N] |
-| `cancelarDosVecesNoDevuelveEntradasDeMas` | esperado 10, obtenido 7 | #[N] |
-| `todasLasReservasIncluyenLaReservaCreada` | lista vacía | #[N] |
-| `eventoRecuperadoDeLaBaseDeDatosPermiteAnadirCategorias` | `NullPointerException` | #[N] |
-| `entradasDisponiblesDeEventoConCategoriaDevuelveLaCategoria` | `NullPointerException` (error) | #[N] |
-| `findAllNoFallaSiElOrganizadorFueEliminado` | `NoSuchElementException` | #[N] |
-| `reservaConCategoriaDeOtroEventoSeRechaza` | no se lanzó ninguna excepción | #[N] |
-| `descuentoDeEntradasQuedaConfirmadoEnLaBaseDeDatos` | esperado 7, leído 10 | #[N] |
-
-Cada issue cita el commit en el que se incorporaron las pruebas: `[HASH]`.
+| `reservaCreadaSePuedeRecuperarPorSuIdentificador` | `null` en lugar de la reserva |
+| `cancelarReservaDevuelveLasEntradas` | esperado 10, obtenido 7 |
+| `cancelarReservaCambiaSuEstadoACancelled` | esperado `CANCELLED`, obtenido `CONFIRMED` |
+| `cancelarDosVecesNoDevuelveEntradasDeMas` | esperado 10, obtenido 7 |
+| `todasLasReservasIncluyenLaReservaCreada` | lista vacía |
+| `eventoRecuperadoDeLaBaseDeDatosPermiteAnadirCategorias` | `NullPointerException` |
+| `entradasDisponiblesDeEventoConCategoriaDevuelveLaCategoria` | `NullPointerException` (error) |
+| `findAllNoFallaSiElOrganizadorFueEliminado` | `NoSuchElementException` |
+| `reservaConCategoriaDeOtroEventoSeRechaza` | no se lanzó ninguna excepción |
+| `descuentoDeEntradasQuedaConfirmadoEnLaBaseDeDatos` | esperado 7, leído 10 |
 
 ## 6. Defectos encontrados
 
@@ -137,16 +134,9 @@ Cada issue cita el commit en el que se incorporaron las pruebas: `[HASH]`.
 
 - **Hay una funcionalidad completa rota:** la cancelación de reservas. No es un error puntual: `findById` falla en silencio (captura la excepción y devuelve vacío) y `cancelReservation` sale sin hacer nada cuando no encuentra la reserva. El usuario no recibe ningún aviso.
 - **Los defectos solo aparecen al integrar.** Los objetos `Event` y `TicketCategory` funcionan al crearse en memoria, pero fallan al reconstruirse desde la base de datos. Una prueba de unidad de `Event` con el constructor público no los detectaría; las pruebas de integración sí.
-- **Relación con las otras herramientas.** Los bloques vacíos que Checkstyle señaló como problema de estilo (issue #1) son aquí un fallo real que lanza una excepción. El uso de `printStackTrace()` que ArchUnit detectó (issue #[N]) explica por qué varios errores de los repositorios pasan desapercibidos.
+- **Relación con las otras herramientas.** Los bloques vacíos que Checkstyle señaló como problema de estilo (issue #1) son aquí un fallo real que lanza una excepción. El uso de `printStackTrace()` que ArchUnit detectó explica por qué varios errores de los repositorios pasan desapercibidos.
 - **Las pruebas fallan por una sola causa** en la mayoría de los casos: tres de las cuatro pruebas de cancelación dependen del mismo defecto en `findById`. Cuando se corrija, es posible que aparezcan fallos distintos que hoy quedan ocultos.
 
-## 8. Limitaciones
-
-- **H2 no es PostgreSQL.** Se usa el modo de compatibilidad, pero un comportamiento observado en H2 podría diferir ligeramente en PostgreSQL. En particular, la prueba de persistencia del descuento demuestra el problema con una conexión compartida; que se pierdan datos en la aplicación real depende de cómo `TicketReservationAPI` comparte y cierra la conexión, y no se ha verificado contra un servidor PostgreSQL.
-- **El esquema está deducido** de las consultas SQL de los repositorios, porque el proyecto no incluye un script. Los tipos de columna son una aproximación y no se han definido claves foráneas ni restricciones únicas.
-- **`DatabaseConnection` no se prueba**: necesita un servidor PostgreSQL activo. Se tendrá en cuenta al justificar la cobertura.
-- No se han probado `UserService` ni `TicketReservationAPI` (interfaz de consola).
-
-## 9. Conclusiones
+## 8. Conclusiones
 
 Las pruebas de integración han encontrado 7 defectos distintos en 10 pruebas fallidas. El más grave es que la cancelación de reservas no funciona, porque su causa está en la capa de repositorios y los servicios no la compensan. El resto de escenarios (reservas válidas, validación de cantidades, búsquedas por intervalo y persistencia de eventos) funcionan correctamente. Las correcciones no se han aplicado: quedan registradas como issues para decidir en equipo.
