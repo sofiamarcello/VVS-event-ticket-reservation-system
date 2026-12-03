@@ -42,7 +42,7 @@ public class TicketReservationAPI {
         }
 
         this.userService = new UserService(userRepository);
-        this.eventService = new EventService(eventRepository);
+        this.eventService = new EventService(eventRepository, ticketCategoryRepository);
         this.reservationService = new ReservationService(eventService, reservationRepository, ticketCategoryRepository);
         this.scanner = new Scanner(System.in);
     }
@@ -55,7 +55,7 @@ public class TicketReservationAPI {
         this.ticketCategoryRepository = ticketCategoryRepository;
         this.reservationRepository = reservationRepository;
         this.userService = new UserService(userRepository);
-        this.eventService = new EventService(eventRepository);
+        this.eventService = new EventService(eventRepository, ticketCategoryRepository);
         this.reservationService = new ReservationService(eventService, reservationRepository, ticketCategoryRepository);
         this.scanner = scanner;
     }

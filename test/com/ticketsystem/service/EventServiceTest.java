@@ -1,4 +1,4 @@
-package test;
+package com.ticketsystem.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -17,7 +17,7 @@ import com.ticketsystem.model.EventType;
 import com.ticketsystem.model.TicketCategory;
 import com.ticketsystem.model.User;
 import com.ticketsystem.repository.EventRepository;
-import com.ticketsystem.service.EventService;
+import com.ticketsystem.repository.TicketCategoryRepository;
 
 import etm.core.monitor.EtmMonitor;
 import etm.core.monitor.EtmPoint;
@@ -33,7 +33,7 @@ class EventServiceTest {
         Event second = new Event("Second Event", eventDate.plusDays(2), "Lisbon",
                 EventType.THEATRE, organizer);
         InMemoryEventRepository repository = new InMemoryEventRepository(first);
-        EventService service = new EventService(repository);
+        EventService service = new EventService(repository, new InMemoryTicketCategoryRepository(first));
 
         service.addEvent(second);
         assertEquals(2, service.getAllEvents().size());
@@ -59,7 +59,8 @@ class EventServiceTest {
             event.addTicketCategory(new TicketCategory("Category " + i, event, 20.0, availableTickets));
         }
 
-        EventService service = new EventService(new InMemoryEventRepository(event));
+        EventService service = new EventService(new InMemoryEventRepository(event),
+                new InMemoryTicketCategoryRepository(event));
         service.getAvailableTicketsForEvent(event.getEventId());
         EtmMonitor monitor = new FlatMonitor();
         monitor.start();
@@ -124,6 +125,22 @@ class EventServiceTest {
         public List<Event> findEventsByOrganizer(UUID organizerId) {
             return events.stream()
                     .filter(event -> event.getOrganizer().getUserId().equals(organizerId))
+                    .toList();
+        }
+    }
+
+    private static class InMemoryTicketCategoryRepository extends TicketCategoryRepository {
+        private final List<TicketCategory> categories;
+
+        private InMemoryTicketCategoryRepository(Event event) {
+            super(null);
+            categories = new ArrayList<>(event.getCategories());
+        }
+
+        @Override
+        public List<TicketCategory> findAllByEvent(UUID eventId) {
+            return categories.stream()
+                    .filter(category -> category.getEvent().getEventId().equals(eventId))
                     .toList();
         }
     }

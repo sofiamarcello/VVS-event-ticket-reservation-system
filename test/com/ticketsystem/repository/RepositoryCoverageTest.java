@@ -1,4 +1,4 @@
-package test;
+package com.ticketsystem.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,6 +22,7 @@ import com.ticketsystem.repository.EventRepository;
 import com.ticketsystem.repository.ReservationRepository;
 import com.ticketsystem.repository.TicketCategoryRepository;
 import com.ticketsystem.repository.UserRepository;
+import com.ticketsystem.support.DatabaseTestSupport;
 
 class RepositoryCoverageTest {
     @Test

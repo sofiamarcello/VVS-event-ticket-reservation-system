@@ -1,4 +1,4 @@
-package test;
+package com.ticketsystem.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -106,7 +106,7 @@ class ReservationServiceTest {
         private final Event event;
 
         private StubEventService(Event event) {
-            super(null);
+            super(null, null);
             this.event = event;
         }
 
@@ -157,6 +157,11 @@ class ReservationServiceTest {
         private StubTicketCategoryRepository(TicketCategory category) {
             super(null);
             this.category = category;
+        }
+
+        @Override
+        public List<TicketCategory> findAllByEvent(UUID eventId) {
+            return category.getEvent().getEventId().equals(eventId) ? List.of(category) : List.of();
         }
 
         @Override

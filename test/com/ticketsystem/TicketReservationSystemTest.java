@@ -1,10 +1,11 @@
-package test;
+package com.ticketsystem;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -73,7 +74,8 @@ class TicketReservationSystemTest {
         InMemoryTicketCategoryRepository ticketCategoryRepository =
                 new InMemoryTicketCategoryRepository(category);
         ReservationService service = new ReservationService(
-                new EventService(eventRepository), reservationRepository, ticketCategoryRepository);
+                new EventService(eventRepository, ticketCategoryRepository),
+                reservationRepository, ticketCategoryRepository);
 
         return new SystemFixture(service, event, category, reservationRepository);
     }
@@ -146,6 +148,11 @@ class TicketReservationSystemTest {
         private InMemoryTicketCategoryRepository(TicketCategory category) {
             super(null);
             this.category = category;
+        }
+
+        @Override
+        public List<TicketCategory> findAllByEvent(UUID eventId) {
+            return category.getEvent().getEventId().equals(eventId) ? List.of(category) : List.of();
         }
 
         @Override

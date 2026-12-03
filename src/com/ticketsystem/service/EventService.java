@@ -3,6 +3,7 @@ package com.ticketsystem.service;
 import com.ticketsystem.model.Event;
 import com.ticketsystem.model.TicketCategory;
 import com.ticketsystem.repository.EventRepository;
+import com.ticketsystem.repository.TicketCategoryRepository;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -14,9 +15,11 @@ import java.util.UUID;
  */
 public class EventService {
     private final EventRepository eventRepository;
+    private final TicketCategoryRepository ticketCategoryRepository;
 
-    public EventService(EventRepository eventRepository) {
+    public EventService(EventRepository eventRepository, TicketCategoryRepository ticketCategoryRepository) {
         this.eventRepository = eventRepository;
+        this.ticketCategoryRepository = ticketCategoryRepository;
     }
 
     public void addEvent(Event event) {
@@ -40,7 +43,9 @@ public class EventService {
         if (event == null) {
             return new ArrayList<>();
         }
-        return event.getAvailableTickets();
+        return ticketCategoryRepository.findAllByEvent(eventId).stream()
+                .filter(category -> category.getAvailableTickets() > 0)
+                .toList();
     }
 
     public void removeEvent(UUID eventId) {

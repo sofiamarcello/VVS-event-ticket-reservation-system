@@ -1,4 +1,4 @@
-package test;
+package com.ticketsystem.repository;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,6 +21,7 @@ import com.ticketsystem.repository.EventRepository;
 import com.ticketsystem.repository.ReservationRepository;
 import com.ticketsystem.repository.TicketCategoryRepository;
 import com.ticketsystem.repository.UserRepository;
+import com.ticketsystem.support.DatabaseTestSupport;
 
 class RepositoryFailurePathTest {
     @Test

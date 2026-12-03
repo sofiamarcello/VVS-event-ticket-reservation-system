@@ -106,12 +106,32 @@ classDiagram
 ```
 
 ## Project Structure
-- `src/main/java/com/ticketsystem`
-  - `model/` - Contains all entity classes
-  - `service/` - Business logic and services
-  - `repository/` - Data persistence layer
-  - `util/` - Utility classes
-  - `exception/` - Custom exceptions
+```text
+src/
+  pom.xml
+  checkstyle.xml
+  module-info.java
+  com/ticketsystem/                 production code
+test/
+  com/ticketsystem/                 all test sources
+    api/
+    architecture/
+    integration/
+    model/
+    repository/
+    service/
+    support/
+```
+
+The project is a single Maven module. Its Maven descriptor is `src/pom.xml`,
+the production source root is `src/`, and `test/` is the test source root.
+
+## Running Tests and Static Checks
+
+- `mvn -f src/pom.xml clean verify` runs unit and integration tests and generates the JaCoCo report.
+- `mvn -f src/pom.xml -Parchitecture-audit test` runs only the ArchUnit architecture audit. Its
+  known rule violations are reported separately from the regular test suite.
+- `mvn -f src/pom.xml checkstyle:checkstyle` generates the Checkstyle report.
 
 ## Performance Tests
 The unit test for `Event` and the service integration test for `EventService` use JETM to
@@ -122,8 +142,8 @@ system workflow tests use in-memory repositories, so they do not measure Postgre
 console interface.
 
 ## Coverage Analysis
-Run `mvn clean verify` to execute the tests and generate the JaCoCo report. The HTML report
-is written to `target/site/jacoco/index.html`, and the XML report to `target/site/jacoco/jacoco.xml`.
+Run `mvn -f src/pom.xml clean verify` to execute the tests and generate the JaCoCo report. The HTML report
+is written to `src/target/site/jacoco/index.html`, and the XML report to `src/target/site/jacoco/jacoco.xml`.
 
 ## Getting Started
 1. Clone the repository
@@ -131,5 +151,5 @@ is written to `target/site/jacoco/index.html`, and the XML report to `target/sit
 3. Build and run the application
 
 ## Dependencies
-- Java 17 or higher
+- Java 21 or higher
 - Eclipse IDE 

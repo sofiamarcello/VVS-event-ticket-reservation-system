@@ -99,6 +99,9 @@ public class TicketCategoryRepository implements ITicketCategoryRepository<Ticke
             stmt.setInt(3, newObj.getAvailableTickets());
             stmt.setObject(4, s);
             stmt.executeUpdate();
+            if (!connection.getAutoCommit()) {
+                connection.commit();
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }

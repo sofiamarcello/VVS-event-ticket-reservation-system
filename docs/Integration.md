@@ -1,7 +1,7 @@
 # Pruebas de integración funcionales (caja negra)
 
 **Técnica:** pruebas de integración, dinámicas, funcionales, de caja negra.
-**Herramientas:** JUnit 5 (5.10.2, con pruebas parametrizadas) y H2 2.2.224 como base de datos en memoria, ejecutados con Maven (Surefire 3.2.5) y Java 21.
+**Herramientas:** JUnit 5 (5.11.4, con pruebas parametrizadas) y H2 2.3.232 como base de datos en memoria, ejecutados con Maven (Surefire 3.5.2) y Java 21.
 
 ## 1. Objetivo
 
@@ -33,7 +33,7 @@ El proyecto usa PostgreSQL (`DatabaseConnection`) y se usa **H2 en memoria en mo
 - Monta los repositorios y servicios reales sobre esa conexión.
 - Ofrece métodos para preparar datos (`createUser`, `createEvent`, `createCategory`) y una lectura desde una **segunda conexión**, que solo ve cambios confirmados (commit).
 
-Dependencia añadida a `src/pom.xml` (ámbito `test`): `com.h2database:h2:2.2.224`.
+Dependencia en `src/pom.xml` (ámbito `test`): `com.h2database:h2:2.3.232`.
 
 Para ejecutar solo estas pruebas:
 
@@ -103,40 +103,36 @@ Base: reserva de 3 entradas sobre una categoría de 10.
 
 ## 5. Resultados
 
-**42 pruebas ejecutadas: 32 pasan y 10 detectan defectos** (9 fallos y 1 error). Los fallos no son errores de las pruebas, sino discrepancias reales del código. Las pruebas no se han modificado para que pasen.
+**109 pruebas de integración ejecutadas: 105 pasan y 4 detectan defectos** (sin errores de ejecución). Los cuatro casos fallidos están marcados `@Tag("known-bug")` y se mantienen activos para hacer visibles las discrepancias.
 
 | Prueba que falla | Resultado |
 |---|---|---|
-| `reservaCreadaSePuedeRecuperarPorSuIdentificador` | `null` en lugar de la reserva |
-| `cancelarReservaDevuelveLasEntradas` | esperado 10, obtenido 7 |
-| `cancelarReservaCambiaSuEstadoACancelled` | esperado `CANCELLED`, obtenido `CONFIRMED` |
-| `cancelarDosVecesNoDevuelveEntradasDeMas` | esperado 10, obtenido 7 |
-| `todasLasReservasIncluyenLaReservaCreada` | lista vacía |
-| `eventoRecuperadoDeLaBaseDeDatosPermiteAnadirCategorias` | `NullPointerException` |
-| `entradasDisponiblesDeEventoConCategoriaDevuelveLaCategoria` | `NullPointerException` (error) |
-| `findAllNoFallaSiElOrganizadorFueEliminado` | `NoSuchElementException` |
-| `reservaConCategoriaDeOtroEventoSeRechaza` | no se lanzó ninguna excepción |
-| `descuentoDeEntradasQuedaConfirmadoEnLaBaseDeDatos` | esperado 7, leído 10 |
+| `todasLasReservasIncluyenLaReservaCreada` | esperado 1, obtenido 0 |
+| `usuarioActualizadoCambiaSuRol` | esperado `ADMIN`, obtenido `USER` |
+| `laContrasenaAntiguaYaNoPermiteIniciarSesion` | la contraseña anterior todavía permite iniciar sesión |
+| `laNuevaContrasenaPermiteIniciarSesion` | la contraseña nueva no permite iniciar sesión |
 
-## 6. Defectos encontrados
+## 6. Defectos históricos y estado en la copia fusionada
 
-| Defecto | Clase | Consecuencia |
-|---|---|---|
-| `findById` selecciona columnas incompletas, falla y devuelve siempre vacío | `ReservationRepository` | `getReservationById` es siempre `null` y **`cancelReservation` nunca cancela nada** |
-| `findAll` devuelve siempre `List.of()` | `ReservationRepository` | `getAllReservations` nunca devuelve reservas |
-| El constructor usado por el repositorio no inicializa `categories` | `Event` | `NullPointerException` al añadir o consultar categorías de cualquier evento leído de la BD |
-| El repositorio no carga las categorías del evento | `EventRepository` / `EventService` | `getAvailableTicketsForEvent` no es utilizable |
-| Bloque `if` vacío antes de `organizerOpt.get()` | `EventRepository` | `findAll` falla si falta el organizador |
-| No se valida que la categoría pertenezca al evento | `ReservationService` | Se pueden guardar reservas incoherentes |
-| `update` de categorías sin `commit` | `TicketCategoryRepository` | El descuento de entradas no queda confirmado en la BD |
+La tabla conserva los defectos encontrados en la revisión original y diferencia los que aún fallan en la copia fusionada de los que ya pasan su prueba de regresión. Las issues existentes deben actualizarse después de integrar las correcciones.
+
+| Defecto | Clase | Consecuencia | Estado tras el merge |
+|---|---|---|---|
+| `findById` no seleccionaba todas las columnas necesarias | `ReservationRepository` | No se podía recuperar ni cancelar la reserva | Prueba de regresión pasa |
+| `findAll` no consulta la tabla | `ReservationRepository` | `getAllReservations` devuelve una lista vacía | **Sigue fallando** (#16) |
+| El constructor usado por el repositorio no inicializaba `categories` | `Event` | `NullPointerException` al añadir o consultar categorías | Prueba de regresión pasa |
+| El servicio no cargaba las categorías del evento | `EventService` / `TicketCategoryRepository` | `getAvailableTicketsForEvent` no devolvía categorías persistidas | Prueba de regresión pasa |
+| Acceso a `organizerOpt.get()` cuando falta el organizador | `EventRepository` | `findAll` fallaba si faltaba el organizador | Prueba de regresión pasa |
+| No se validaba que la categoría perteneciera al evento | `ReservationService` | Se podían guardar reservas incoherentes | Prueba de regresión pasa |
+| `update` de categorías no confirmaba el `commit` | `TicketCategoryRepository` | El descuento no era visible desde otra conexión | Prueba de regresión pasa |
+| La actualización no persiste el rol | `UserRepository` / `UserService` | El rol leído después de actualizar conserva el valor anterior | **Sigue fallando; issue por registrar** |
+| La actualización de contraseña no persiste el nuevo valor | `UserRepository` / `UserService` | La contraseña anterior sigue autenticando y la nueva no | **Sigue fallando; issue por registrar** |
 
 ## 7. Análisis
 
-- **Hay una funcionalidad completa rota:** la cancelación de reservas. No es un error puntual: `findById` falla en silencio (captura la excepción y devuelve vacío) y `cancelReservation` sale sin hacer nada cuando no encuentra la reserva. El usuario no recibe ningún aviso.
-- **Los defectos solo aparecen al integrar.** Los objetos `Event` y `TicketCategory` funcionan al crearse en memoria, pero fallan al reconstruirse desde la base de datos. Una prueba de unidad de `Event` con el constructor público no los detectaría; las pruebas de integración sí.
+- **Los defectos solo aparecen al integrar.** Las pruebas ejercitan servicios y repositorios reales sobre H2. En la copia fusionada, los casos de recuperación de reservas, categorías y confirmación de transacciones pasan; el listado global y las actualizaciones de usuario siguen fallando.
 - **Relación con las otras herramientas.** Los bloques vacíos que Checkstyle señaló como problema de estilo (issue #1) son aquí un fallo real que lanza una excepción. El uso de `printStackTrace()` que ArchUnit detectó explica por qué varios errores de los repositorios pasan desapercibidos.
-- **Las pruebas fallan por una sola causa** en la mayoría de los casos: tres de las cuatro pruebas de cancelación dependen del mismo defecto en `findById`. Cuando se corrija, es posible que aparezcan fallos distintos que hoy quedan ocultos.
 
 ## 8. Conclusiones
 
-Las pruebas de integración han encontrado 7 defectos distintos en 10 pruebas fallidas. El más grave es que la cancelación de reservas no funciona, porque su causa está en la capa de repositorios y los servicios no la compensan. El resto de escenarios (reservas válidas, validación de cantidades, búsquedas por intervalo y persistencia de eventos) funcionan correctamente. Las correcciones no se han aplicado: quedan registradas como issues para decidir en equipo.
+La suite actual detecta tres problemas de comportamiento en cuatro pruebas fallidas: el listado global de reservas y las actualizaciones de rol y contraseña. Los demás escenarios de integración pasan en la copia fusionada. Las pruebas `known-bug` permanecen activas para que estas discrepancias no queden ocultas y deben corregirse y vincularse a issues específicas.

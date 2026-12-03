@@ -52,7 +52,7 @@ public final class DatabaseFixture implements AutoCloseable {
         eventRepository = new EventRepository(connection, userRepository);
         ticketCategoryRepository = new TicketCategoryRepository(connection);
         reservationRepository = new ReservationRepository(connection, userRepository);
-        eventService = new EventService(eventRepository);
+        eventService = new EventService(eventRepository, ticketCategoryRepository);
         userService = new UserService(userRepository);
         reservationService = new ReservationService(
                 eventService, reservationRepository, ticketCategoryRepository);

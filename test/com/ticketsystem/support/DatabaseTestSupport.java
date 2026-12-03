@@ -1,4 +1,4 @@
-package test;
+package com.ticketsystem.support;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -6,11 +6,11 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
 
-final class DatabaseTestSupport {
+public final class DatabaseTestSupport {
     private DatabaseTestSupport() {
     }
 
-    static Connection openConnection() throws SQLException {
+    public static Connection openConnection() throws SQLException {
         String databaseName = "ticket_test_" + UUID.randomUUID().toString().replace("-", "");
         Connection connection = DriverManager.getConnection(
                 "jdbc:h2:mem:" + databaseName + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", "");

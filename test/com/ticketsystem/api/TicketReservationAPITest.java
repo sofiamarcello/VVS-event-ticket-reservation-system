@@ -1,4 +1,4 @@
-package test;
+package com.ticketsystem.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,6 +25,7 @@ import com.ticketsystem.repository.EventRepository;
 import com.ticketsystem.repository.ReservationRepository;
 import com.ticketsystem.repository.TicketCategoryRepository;
 import com.ticketsystem.repository.UserRepository;
+import com.ticketsystem.support.DatabaseTestSupport;
 
 class TicketReservationAPITest {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");

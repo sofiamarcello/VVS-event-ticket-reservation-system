@@ -7,7 +7,6 @@ import com.ticketsystem.repository.ReservationRepository;
 import com.ticketsystem.repository.TicketCategoryRepository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -30,19 +29,18 @@ public class ReservationService {
             throw new IllegalArgumentException("Event not found");
         }
 
-        Optional<TicketCategory> category = ticketCategoryRepository.findById(categoryId);
+        TicketCategory category = ticketCategoryRepository.findAllByEvent(eventId).stream()
+                .filter(ticketCategory -> ticketCategory.getCategoryId().equals(categoryId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Ticket category not found for event"));
 
-        if (category.isEmpty()) {
-            throw new IllegalArgumentException("Ticket category not found");
-        }
-
-        if (!category.get().reserveTickets(quantity)) {
+        if (!category.reserveTickets(quantity)) {
             throw new IllegalArgumentException("Not enough tickets available");
         }
 
-        Reservation reservation = new Reservation(event, category.get(), quantity, userId);
+        Reservation reservation = new Reservation(event, category, quantity, userId);
         reservationRepository.save(reservation);
-        ticketCategoryRepository.update(categoryId, category.get());
+        ticketCategoryRepository.update(categoryId, category);
         return reservation;
     }
 
